@@ -20,6 +20,7 @@ import {
 } from './types';
 import { Sparkles, Camera as HomeCamera, Sun as HomeSun, Target as HomeTarget } from 'lucide-react';
 import { DoneView } from './components/DoneView';
+import { ContactSection } from './components/ContactSection';
 import { ShareResultsCard } from './components/ShareResultsCard';
 import { AdminView } from './components/AdminView';
 import { track } from './analytics';
@@ -497,6 +498,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <ContactSection />
 
       {/* Footer */}
       <footer className="border-t border-[#e7ded4] bg-white py-8 px-4 text-xs text-stone-500">

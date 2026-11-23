@@ -4,6 +4,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import nodemailer from 'nodemailer';
 
 dotenv.config();
 
@@ -699,6 +700,89 @@ app.get('/api/admin/feedback', async (req, res) => {
   } catch {
     res.status(500).json({ error: 'Could not read.' });
   }
+});
+
+// ---- Contact form: save to Supabase, email the owner, auto-reply to the sender ----
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+app.post('/api/contact', async (req, res) => {
+  const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+  const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return res.status(503).json({ error: 'Contact form is not set up yet.' });
+  if (!checkRateLimit(req.ip || 'unknown')) return res.status(429).json({ error: 'Too many requests. Try again in a few minutes.' });
+
+  // Honeypot: real people never fill this hidden field, bots do.
+  if (typeof req.body?.website === 'string' && req.body.website.trim() !== '') return res.json({ ok: true });
+
+  const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const name = clean(req.body?.name, 100);
+  const email = clean(req.body?.email, 200);
+  const message = clean(req.body?.message, 2000);
+  if (!name || !message) return res.status(400).json({ error: 'Please fill in your name and message.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Please enter a valid email.' });
+
+  // 1) Save the row. Row-Level Security only lets the public insert, never read.
+  try {
+    const headers: Record<string, string> = {
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      // return=minimal: we have no SELECT policy, so we must not ask for the row back.
+      Prefer: 'return=minimal',
+    };
+    // Legacy anon keys are JWTs and also go in Authorization. New sb_publishable_ keys are not JWTs.
+    if (!SUPABASE_ANON_KEY.startsWith('sb_')) headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+    const dbRes = await fetch(`${SUPABASE_URL}/rest/v1/contact_submissions`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ name, email, message }),
+    });
+    if (!dbRes.ok) {
+      console.error('Supabase insert failed', dbRes.status, await dbRes.text());
+      return res.status(500).json({ error: 'Could not save your message. Please try again.' });
+    }
+  } catch (err) {
+    console.error('Supabase insert error', err);
+    return res.status(500).json({ error: 'Could not save your message. Please try again.' });
+  }
+
+  // 2) Send the two emails. The message is already saved, so an email failure does not lose it.
+  let emailed = false;
+  const GMAIL_USER = process.env.GMAIL_USER || '';
+  const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD || '';
+  const OWNER_EMAIL = process.env.OWNER_EMAIL || GMAIL_USER;
+  if (GMAIL_USER && GMAIL_APP_PASSWORD) {
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+      });
+      await Promise.all([
+        transporter.sendMail({
+          from: `"No Cap website" <${GMAIL_USER}>`,
+          to: OWNER_EMAIL,
+          replyTo: email,
+          subject: `New No Cap message from ${name}`,
+          text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+          html: `<p><b>Name:</b> ${escapeHtml(name)}<br><b>Email:</b> ${escapeHtml(email)}</p><p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
+        }),
+        transporter.sendMail({
+          from: `"No Cap" <${GMAIL_USER}>`,
+          to: email,
+          subject: 'Thanks for reaching out to No Cap',
+          text: `Hi ${name},\n\nThanks for your message. We got it and will reply soon.\n\nYour message:\n${message}\n\n- Team No Cap`,
+          html: `<p>Hi ${escapeHtml(name)},</p><p>Thanks for your message. We got it and will reply soon.</p><blockquote style="border-left:3px solid #ddd;margin:0;padding-left:12px;color:#555">${escapeHtml(message).replace(/\n/g, '<br>')}</blockquote><p>- Team No Cap</p>`,
+        }),
+      ]);
+      emailed = true;
+    } catch (err) {
+      console.error('Contact email failed', err);
+    }
+  } else {
+    console.error('Contact email skipped: GMAIL_USER / GMAIL_APP_PASSWORD not set');
+  }
+
+  res.json({ ok: true, emailed });
 });
 
 // Setup dev server with Vite or serve static files in production

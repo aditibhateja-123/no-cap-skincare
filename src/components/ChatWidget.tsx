@@ -53,7 +53,7 @@ export const ChatWidget: React.FC = () => {
         <div
           role="dialog"
           aria-label="Chat"
-          className="fixed bottom-24 right-4 z-50 flex h-[28rem] max-h-[70vh] w-[22rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#e7ded4] bg-white shadow-xl"
+          className="fixed bottom-40 right-4 z-[70] md:bottom-24 flex h-[28rem] max-h-[70vh] w-[22rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#e7ded4] bg-white shadow-xl"
         >
           <div className="flex items-center justify-between bg-stone-900 px-4 py-3 text-[#faf8f5]">
             <span className="text-sm font-semibold">Ask No Cap</span>
@@ -105,7 +105,7 @@ export const ChatWidget: React.FC = () => {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? 'Close chat' : 'Open chat'}
-        className="fixed bottom-4 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-stone-900 text-[#faf8f5] shadow-lg transition-transform hover:scale-105"
+        className="fixed bottom-24 right-4 z-[70] md:bottom-4 flex h-14 w-14 items-center justify-center rounded-full bg-stone-900 text-[#faf8f5] shadow-lg transition-transform hover:scale-105"
       >
         <MessageCircle className="h-6 w-6" />
       </button>

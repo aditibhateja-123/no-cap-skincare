@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, History, BookOpen, Camera, Calendar, Heart, Layers, Sun, Tag, Target, MoreHorizontal, X } from 'lucide-react';
+import { History, BookOpen, Camera, Calendar, Heart, Layers, Sun, Tag, Target, MoreHorizontal, X } from 'lucide-react';
 
 interface NavbarProps {
   activeTab: 'home' | 'finder' | 'concern' | 'label' | 'scanner' | 'checkins' | 'saved' | 'shelf' | 'history' | 'guide' | 'done';
@@ -49,9 +49,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setActiveTab('home')}
             className="flex items-center gap-3 cursor-pointer group"
           >
-            <div className="w-10 h-10 rounded-xl bg-stone-900 text-[#faf8f5] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200">
-              <Sparkles className="w-5 h-5 text-amber-200" />
-            </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-stone-900">

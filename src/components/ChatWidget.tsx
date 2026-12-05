@@ -1,7 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import { MessageCircle, Send, X } from 'lucide-react';
 
 type Msg = { role: 'user' | 'assistant'; content: string; sources?: string[] };
+
+// Pinecone replies in Markdown. react-markdown ignores raw HTML, so this is safe to render.
+const markdownComponents: Components = {
+  p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+  strong: ({ children }) => <strong className="font-semibold text-stone-900">{children}</strong>,
+  ul: ({ children }) => <ul className="mb-2 ml-4 list-disc space-y-1 last:mb-0">{children}</ul>,
+  ol: ({ children }) => <ol className="mb-2 ml-4 list-decimal space-y-1 last:mb-0">{children}</ol>,
+  li: ({ children }) => <li className="pl-0.5">{children}</li>,
+  h1: ({ children }) => <p className="mb-1 mt-2 font-semibold text-stone-900">{children}</p>,
+  h2: ({ children }) => <p className="mb-1 mt-2 font-semibold text-stone-900">{children}</p>,
+  h3: ({ children }) => <p className="mb-1 mt-2 font-semibold text-stone-900">{children}</p>,
+  a: ({ children, href }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
+      {children}
+    </a>
+  ),
+};
 
 const GREETING: Msg = {
   role: 'assistant',
@@ -65,13 +83,17 @@ export const ChatWidget: React.FC = () => {
             {messages.map((m, i) => (
               <div
                 key={i}
-                className={`max-w-[85%] whitespace-pre-wrap break-words rounded-xl px-3 py-2 text-sm ${
+                className={`max-w-[85%] break-words rounded-xl px-3 py-2 text-sm ${
                   m.role === 'user'
-                    ? 'self-end bg-stone-900 text-white'
+                    ? 'self-end whitespace-pre-wrap bg-stone-900 text-white'
                     : 'self-start border border-[#e7ded4] bg-white text-stone-800'
                 }`}
               >
-                {m.content}
+                {m.role === 'user' ? (
+                  m.content
+                ) : (
+                  <ReactMarkdown components={markdownComponents}>{m.content}</ReactMarkdown>
+                )}
                 {m.sources && m.sources.length > 0 && (
                   <div className="mt-1 text-[11px] text-stone-500">Source: {m.sources.join(', ')}</div>
                 )}

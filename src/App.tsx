@@ -18,7 +18,7 @@ import {
   CompletedCheckIn,
   ShelfState,
 } from './types';
-import { Sparkles, Camera as HomeCamera, Sun as HomeSun, Target as HomeTarget } from 'lucide-react';
+import { Camera as HomeCamera, Sun as HomeSun, Target as HomeTarget } from 'lucide-react';
 import { DoneView } from './components/DoneView';
 import { ContactSection } from './components/ContactSection';
 import { ChatWidget } from './components/ChatWidget';
@@ -507,7 +507,6 @@ export default function App() {
       <footer className="border-t border-[#e7ded4] bg-white py-8 px-4 text-xs text-stone-500">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-600" />
             <span className="font-serif font-bold text-stone-800 text-sm">No Cap</span>
             <span>· Honest skincare picks</span>
           </div>

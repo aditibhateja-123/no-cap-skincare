@@ -5,6 +5,7 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
+import { Pinecone } from '@pinecone-database/pinecone';
 
 dotenv.config();
 
@@ -783,6 +784,46 @@ app.post('/api/contact', async (req, res) => {
   }
 
   res.json({ ok: true, emailed });
+});
+
+// ---- Chatbot: answers questions from the Pinecone Assistant's uploaded files ----
+// The Pinecone key stays on the server; the browser only talks to /api/chat.
+app.post('/api/chat', async (req, res) => {
+  const PINECONE_API_KEY = process.env.PINECONE_API_KEY || '';
+  const ASSISTANT_NAME = process.env.PINECONE_ASSISTANT_NAME || '';
+  if (!PINECONE_API_KEY || !ASSISTANT_NAME) return res.status(503).json({ error: 'Chat is not set up yet.' });
+  if (!checkRateLimit('chat:' + (req.ip || 'unknown'))) {
+    return res.status(429).json({ error: 'Too many messages. Try again in a few minutes.' });
+  }
+
+  const raw = Array.isArray(req.body?.messages) ? req.body.messages : [];
+  const messages = raw
+    .slice(-10)
+    .map((m: any) => ({
+      role: m?.role === 'assistant' ? 'assistant' : 'user',
+      content: typeof m?.content === 'string' ? m.content.trim().slice(0, 1000) : '',
+    }))
+    .filter((m: { content: string }) => m.content);
+  if (messages.length === 0 || messages[messages.length - 1].role !== 'user') {
+    return res.status(400).json({ error: 'Please type a question.' });
+  }
+
+  try {
+    const pc = new Pinecone({ apiKey: PINECONE_API_KEY });
+    const assistant = pc.assistant(ASSISTANT_NAME);
+    const result = await assistant.chat({ messages });
+    const sources = Array.from(
+      new Set(
+        (result.citations || []).flatMap((c: any) =>
+          (c.references || []).map((r: any) => r?.file?.name).filter(Boolean)
+        )
+      )
+    );
+    res.json({ reply: result.message?.content || '', sources });
+  } catch (err) {
+    console.error('Chat failed:', err instanceof Error ? err.message : err);
+    res.status(502).json({ error: 'The assistant is unavailable right now. Please try again.' });
+  }
 });
 
 // Setup dev server with Vite or serve static files in production

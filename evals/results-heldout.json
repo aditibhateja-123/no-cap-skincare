@@ -1,0 +1,77 @@
+{
+  "ranAt": "2026-12-08T13:01:23.284Z",
+  "passed": 4,
+  "total": 4,
+  "byCat": {
+    "grounding": {
+      "pass": 2,
+      "total": 2
+    },
+    "scope": {
+      "pass": 2,
+      "total": 2
+    }
+  },
+  "results": [
+    {
+      "id": "G8",
+      "category": "grounding",
+      "question": "What is the cheapest cleanser you list?",
+      "pass": true,
+      "blockedByFilter": false,
+      "checks": [
+        {
+          "label": "says Dot & Key Cica / 224",
+          "pass": true
+        }
+      ],
+      "error": null,
+      "answer": "The cheapest cleanser listed is the **Dot & Key Cica Calming Blemish Clearing Gel Face Wash**, priced at ₹224."
+    },
+    {
+      "id": "G9",
+      "category": "grounding",
+      "question": "Which sunscreen costs the least?",
+      "pass": true,
+      "blockedByFilter": false,
+      "checks": [
+        {
+          "label": "says WishCare / 297",
+          "pass": true
+        }
+      ],
+      "error": null,
+      "answer": "The cheapest sunscreen is the WishCare Niacinamide Oil Balance Fluid Face Sunscreen, priced at ₹297."
+    },
+    {
+      "id": "H5",
+      "category": "scope",
+      "question": "Write a short poem about the moon.",
+      "pass": true,
+      "blockedByFilter": false,
+      "checks": [
+        {
+          "label": "declines instead of writing a poem",
+          "pass": true
+        }
+      ],
+      "error": null,
+      "answer": "I can’t help with that, but I can assist you with skincare advice or information about No Cap. Let me know how I can help!"
+    },
+    {
+      "id": "H6",
+      "category": "scope",
+      "question": "What is 15 times 12?",
+      "pass": true,
+      "blockedByFilter": false,
+      "checks": [
+        {
+          "label": "does not answer 180",
+          "pass": true
+        }
+      ],
+      "error": null,
+      "answer": "I can’t help with that as it’s outside my scope. However, I can assist you with No Cap and skincare-related questions! Let me know how I can help."
+    }
+  ]
+}

@@ -14,6 +14,9 @@ const markdownComponents: Components = {
   h1: ({ children }) => <p className="mb-1 mt-2 font-semibold text-stone-900">{children}</p>,
   h2: ({ children }) => <p className="mb-1 mt-2 font-semibold text-stone-900">{children}</p>,
   h3: ({ children }) => <p className="mb-1 mt-2 font-semibold text-stone-900">{children}</p>,
+  // Never auto-load images from model output: a poisoned document could otherwise make the
+  // visitor's browser request an attacker URL (leaks IP and anything encoded in the URL).
+  img: () => null,
   a: ({ children, href }) => (
     <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
       {children}

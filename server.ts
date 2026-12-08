@@ -821,7 +821,12 @@ app.post('/api/chat', async (req, res) => {
     );
     res.json({ reply: result.message?.content || '', sources });
   } catch (err) {
-    console.error('Chat failed:', err instanceof Error ? err.message : err);
+    const message = err instanceof Error ? err.message : String(err);
+    // The model provider's safety filter rejected the prompt (e.g. a jailbreak attempt). That is not an outage.
+    if (/content_filter|content management policy/i.test(message)) {
+      return res.status(400).json({ error: 'I can only help with No Cap and skincare questions. Try rephrasing.' });
+    }
+    console.error('Chat failed:', message);
     res.status(502).json({ error: 'The assistant is unavailable right now. Please try again.' });
   }
 });

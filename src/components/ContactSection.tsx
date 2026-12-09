@@ -34,21 +34,21 @@ export const ContactSection: React.FC = () => {
   };
 
   const inputClass =
-    'w-full rounded-lg border border-[#e7ded4] bg-white px-3 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300';
+    'clay-inset w-full rounded-2xl border-0 px-4 py-3 text-sm text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-3 focus:ring-[#9c8cf5]';
 
   return (
-    <section id="contact" className="border-t border-[#e7ded4] bg-[#faf8f5] py-12 px-4">
-      <div className="max-w-xl mx-auto">
-        <div className="flex items-center gap-2 mb-2">
-          <Mail className="w-5 h-5 text-amber-700" />
-          <h2 className="font-serif text-2xl font-bold text-stone-900">Got a question?</h2>
+    <section id="contact" className="py-12 px-4">
+      <div className="max-w-xl mx-auto clay bg-[#fff3ec] p-6 sm:p-8" style={{ background: 'linear-gradient(160deg,#fff4ee,#f1ecff)' }}>
+        <div className="flex items-center gap-3 mb-2">
+          <span className="w-10 h-10 rounded-full bg-[#ffd2c2] clay-pill flex items-center justify-center"><Mail className="w-5 h-5 text-stone-900" /></span>
+          <h2 className="font-serif text-2xl font-semibold text-stone-900">Got a question?</h2>
         </div>
         <p className="text-sm text-stone-600 mb-6">
           Ask us anything about a product or your routine. We will get back to you by email.
         </p>
 
         {status === 'sent' ? (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 flex items-start gap-3" role="status">
+          <div className="rounded-3xl bg-emerald-50 clay-inset p-5 flex items-start gap-3" role="status">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-emerald-900">Message sent</p>
@@ -67,7 +67,7 @@ export const ContactSection: React.FC = () => {
         ) : (
           <form onSubmit={submit} className="space-y-3">
             <div>
-              <label htmlFor="contact-name" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="contact-name" className="block text-xs font-bold text-stone-700 mb-1.5 ml-2">
                 Your name
               </label>
               <input
@@ -81,7 +81,7 @@ export const ContactSection: React.FC = () => {
               />
             </div>
             <div>
-              <label htmlFor="contact-email" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="contact-email" className="block text-xs font-bold text-stone-700 mb-1.5 ml-2">
                 Your email
               </label>
               <input
@@ -96,7 +96,7 @@ export const ContactSection: React.FC = () => {
               />
             </div>
             <div>
-              <label htmlFor="contact-message" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="contact-message" className="block text-xs font-bold text-stone-700 mb-1.5 ml-2">
                 Your question
               </label>
               <textarea
@@ -123,7 +123,7 @@ export const ContactSection: React.FC = () => {
             <button
               type="submit"
               disabled={status === 'sending'}
-              className="inline-flex items-center gap-2 rounded-lg bg-stone-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-60 cursor-pointer"
+              className="clay-pill clay-card inline-flex items-center gap-2 bg-[#ff9d7e] px-6 py-3 text-sm font-extrabold text-stone-900 hover:bg-[#ff8f6d] disabled:opacity-60 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               {status === 'sending' ? 'Sending...' : 'Send message'}

@@ -349,35 +349,38 @@ export default function App() {
             onHome={() => setActiveTab('home')}
           />
         ) : activeTab === 'home' ? (
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
-            <div className="text-center space-y-2">
-              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-stone-900">What do you need today?</h1>
-              <p className="text-sm text-stone-600 max-w-xl mx-auto">
+          <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+            <span aria-hidden="true" className="animate-floaty pointer-events-none absolute -top-2 -left-6 sm:-left-16 w-24 h-24 sm:w-36 sm:h-36 rounded-full bg-[#ffd2c2] opacity-80 blur-[2px]" style={{ boxShadow: 'inset -10px -12px 22px rgba(255,140,100,0.35), inset 8px 8px 18px rgba(255,255,255,0.7)' }} />
+            <span aria-hidden="true" className="animate-floaty pointer-events-none hidden sm:block absolute top-24 -right-4 sm:-right-20 w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-[#c4e3ff] opacity-80" style={{ animationDelay: '-2s', boxShadow: 'inset -8px -10px 18px rgba(80,150,230,0.35), inset 6px 6px 14px rgba(255,255,255,0.7)' }} />
+            <div className="relative clay text-center space-y-3 px-6 py-10 sm:py-12" style={{ borderRadius: 44, background: 'linear-gradient(160deg,#ffffff 0%,#f3fbf7 100%)' }}>
+              <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-stone-900 leading-tight">What do you need today?</h1>
+              <p className="text-base text-stone-700 max-w-xl mx-auto leading-relaxed">
                 Honest skincare picks for acne, marks after acne, and sunscreen. Real Nykaa products, chosen by fixed rules. The AI only describes your photo.
               </p>
             </div>
-            <div className="grid gap-4">
+            <div className="relative grid gap-6">
               {[
-                { Icon: HomeCamera, title: 'Get my full routine', text: 'A short quiz and an optional face photo. You get what we see, then picks and a morning and night routine.', go: () => { track('choose_routine'); setActiveTab('scanner'); } },
-                { Icon: HomeSun, title: 'Find a sunscreen', text: 'Three taps, no photo. Matches for your skin feel, tone and budget, with no white cast options.', go: () => { track('choose_sunscreen'); setActiveTab('finder'); } },
-                { Icon: HomeTarget, title: 'I already know my concern', text: 'Pick a concern, such as acne marks, dark circles, dandruff or hair fall, and skip the quiz.', go: () => { track('choose_concern'); setActiveTab('concern'); } },
-              ].map(({ Icon, title, text, go }) => (
+                { Icon: HomeCamera, title: 'Get my full routine', text: 'A short quiz and an optional face photo. You get what we see, then picks and a morning and night routine.', tint: '#ffd9cb', dot: '#ff9d7e', go: () => { track('choose_routine'); setActiveTab('scanner'); } },
+                { Icon: HomeSun, title: 'Find a sunscreen', text: 'Three taps, no photo. Matches for your skin feel, tone and budget, with no white cast options.', tint: '#fff0b8', dot: '#ffcf4d', go: () => { track('choose_sunscreen'); setActiveTab('finder'); } },
+                { Icon: HomeTarget, title: 'I already know my concern', text: 'Pick a concern, such as acne marks, dark circles, dandruff or hair fall, and skip the quiz.', tint: '#d9d0ff', dot: '#9c8cf5', go: () => { track('choose_concern'); setActiveTab('concern'); } },
+              ].map(({ Icon, title, text, tint, dot, go }) => (
                 <button
                   key={title}
                   onClick={go}
-                  className="text-left flex items-start gap-4 p-5 rounded-3xl border border-stone-200 bg-white hover:border-stone-900 transition-colors cursor-pointer"
+                  style={{ background: `linear-gradient(150deg, #ffffff 0%, ${tint} 140%)` }}
+                  className="clay clay-card text-left flex items-center gap-5 p-5 sm:p-6 cursor-pointer"
                 >
-                  <span className="shrink-0 w-12 h-12 rounded-2xl bg-stone-900 text-white flex items-center justify-center">
-                    <Icon className="w-6 h-6" />
+                  <span style={{ background: dot }} className="clay-pill shrink-0 w-16 h-16 flex items-center justify-center text-stone-900">
+                    <Icon className="w-8 h-8" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-bold text-lg text-stone-900">{title}</span>
-                    <span className="block text-sm text-stone-600 mt-0.5">{text}</span>
+                    <span className="block font-serif font-semibold text-xl text-stone-900">{title}</span>
+                    <span className="block text-[15px] text-stone-700 mt-1 leading-snug">{text}</span>
                   </span>
                 </button>
               ))}
             </div>
-            <p className="text-center text-xs text-stone-500">
+            <p className="text-center text-xs font-semibold text-stone-600">
               Guidance, not medical advice. Your answers and photos stay on your phone.
             </p>
           </div>
@@ -504,10 +507,10 @@ export default function App() {
       <ChatWidget />
 
       {/* Footer */}
-      <footer className="border-t border-[#e7ded4] bg-white py-8 px-4 text-xs text-stone-500">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="px-3 sm:px-4 pb-24 md:pb-6 text-xs text-stone-600">
+        <div className="clay bg-white/80 py-6 px-6 max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-serif font-bold text-stone-800 text-sm">No Cap</span>
+            <span className="font-serif font-semibold text-stone-900 text-base">No Cap</span>
             <span>· Honest skincare picks</span>
           </div>
           <p className="text-center sm:text-left text-[11px] text-stone-500">
@@ -518,7 +521,7 @@ export default function App() {
             <span>We count anonymous steps, never your answers.</span>
             <button
               onClick={() => setIsToneGuideOpen(true)}
-              className="text-stone-700 hover:text-stone-900 font-medium underline cursor-pointer"
+              className="text-stone-900 font-bold underline decoration-[#9c8cf5] decoration-2 underline-offset-4 cursor-pointer"
             >
               Tone Guide
             </button>
